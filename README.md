@@ -1,4 +1,4 @@
-# [HexamsOrg]
+# HexamsOrg
 
 O objetivo do projeto é facilitar a organização do rh em relação aos funcionários e a programação e recebimento de exames períodicos. Devido a demanda de exames constantemente, principalmente em certos trabalhos, o RH precisa alinhar com os funcionários e as clinicas os exames que precisam ser realizados. 
 

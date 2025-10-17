@@ -1,19 +1,17 @@
-# [Nome do projeto]
+# [HexamsOrg]
 
-[Escreva um ou dois  parágrafo resumindo o objetivo do seu projeto.]
+O objetivo do projeto é facilitar a organização do rh em relação aos funcionários e a programação e recebimento de exames períodicos. Devido a demanda de exames constantemente, principalmente em certos trabalhos, o RH precisa alinhar com os funcionários e as clinicas os exames que precisam ser realizados. 
 
 ## Alunos integrantes da equipe
 
-* [Nome completo do aluno 1]
-* [Nome completo do aluno 2]
-* [Nome completo do aluno 3]
-* [Nome completo do aluno 4]
+* Izadora Galarza Alves
+* Daniel Alves Gonçalves
+* Felipe Silva Barros
+* Miguel Pessoa Lima Ferreira
 
 ## Professores responsáveis
 
-* [Nome completo do professor 1]
-* [Nome completo do professor 2]
+* Luciana Mara Freitas Diniz
+* Ilo Amy Saldanha Rivero
 
-## Instruções de utilização
 
-[Assim que a primeira versão do sistema estiver disponível, deverá complementar com as instruções de utilização. Descreva como instalar eventuais dependências e como executar a aplicação.]

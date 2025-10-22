@@ -25,6 +25,9 @@ O objetivo do projeto é facilitar a organização do RH em relação aos funcio
 - Java
 - Eclipse IDE
 
+### Gerenciamento de ambiente
+- Docker
+  
 ### Banco de dados
 - PgAdmin
 

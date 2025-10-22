@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # Serviço do Banco de Dados PostgreSQL
+  db:
+    image: postgres:15-alpine # Você pode escolher a versão desejada
+    container_name: mydb
+    restart: always
+    environment:
+      # Configurações essenciais para o PostgreSQL
+      POSTGRES_USER: super
+      POSTGRES_PASSWORD: super123
+      POSTGRES_DB: superDATABASE
+    ports:
+      # Mapeia a porta 5432 do container para a porta 5432 do seu host (PC)
+      - "5432:5432"
+    volumes:
+      # Garante que os dados do DB persistam mesmo após remover o container
+      - postgres_data:/var/lib/postgresql/data
+
+  # Serviço do PgAdmin4 para visualização
+  pgadmin:
+    image: dpage/pgadmin4:latest # Imagem que você já usou
+    container_name: pgadminsuper
+    restart: always
+    environment:
+      # Cria um usuário/senha para acessar a interface do PgAdmin
+      PGADMIN_DEFAULT_EMAIL: super@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: super1234
+    ports:
+      # Mapeia a porta 80 do container para a porta 5050 do seu host (PC)
+      - "5050:80"
+    volumes:
+      # Garante que as configurações do PgAdmin persistam
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      # Garante que o DB inicie ANTES do PgAdmin tentar se conectar a ele
+      - db
+
+# Definição dos Volumes Persistentes
+volumes:
+  postgres_data:
+  pgadmin_data:

@@ -1,31 +1,32 @@
-cff-version: 1.0.1
-message: Please cite this software using these metadata.
-title: 
+cff-version: 1.2.0
+message: Por favor, cite este software utilizando os metadados abaixo.
+title: HexamsOrg
 authors:
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names:
+  - family-names: Alves Gonçalves
+    given-names: Daniel
+  - family-names: Galarza Alves
+    given-names: Izadora
+  - family-names: Silva Barros
+    given-names: Felipe
+  - family-names: Pessoa Lima Ferreira
+    given-names: Miguel
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Diniz
+    given-names: Luciana Mara Freitas
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Rivero
+    given-names: Ilo Amy Saldanha
 keywords:
-  - 
-  - 
-repository-code: 
+  - RH
+  - Exames periódicos
+  - Gestão de funcionários
+  - Sistema inteligente
+  - Java
+  - Spark
+  - Docker
+repository-code: https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-ti2-2025-2-g09-hexams-org
 license: CC-BY-4.0
 version: 1.0.0
-date-released: 2022-07-14
+date-released: 2025-10-22

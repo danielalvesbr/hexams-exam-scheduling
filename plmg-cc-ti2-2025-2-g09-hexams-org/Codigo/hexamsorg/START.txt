@@ -1,0 +1,2 @@
+Comando para rodar o docker usando o script do start.sh (shell):
+./start

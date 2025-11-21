@@ -19,6 +19,8 @@ public class EmpresaService {
         Gson gson = new Gson();
         try {
 
+            System.out.println(req.body());
+            
             // Converte o JSON do front para objeto Empresa
             Empresa e = gson.fromJson(req.body(), Empresa.class);
 
@@ -45,6 +47,27 @@ public class EmpresaService {
 
             return gson.toJson(new ErrorResponse("Falha no servidor ao criar empresa.", ex.getMessage()));
         }
+    }
+
+    public Object loginEmpresa(Request req, Response res) throws Exception {
+        Gson gson = new Gson();
+        Empresa e = new Empresa();
+        try{
+            String email = (req.params(":email"));
+            String senha = (req.params(":senha"));
+
+            System.out.println(email);
+            System.out.println(senha);
+            
+            e = DAO.loginEmpresa(email, senha);
+            if (e == null) {
+                throw new Exception("Empresa não econtrada");
+            }
+        }
+        catch(Exception d) {
+            d.printStackTrace();
+        }
+        return gson.toJson(e);
     }
 }
 

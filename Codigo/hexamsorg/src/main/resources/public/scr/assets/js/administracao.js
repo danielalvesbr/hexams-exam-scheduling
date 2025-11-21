@@ -34,11 +34,11 @@ window.onload = () => {
     carregarAcessibilidade();
 };
 
-
-
-
 document.addEventListener("DOMContentLoaded", () => {
     // --- SELEÇÃO DOS ELEMENTOS DA PÁGINA ---
+    console.log("teste");
+    const empresa = localStorage.getItem("empresa");
+    console.log(JSON.parse(empresa));
     const buscaInput = document.getElementById("busca-cpf");
     const buscarBtn = document.getElementById("btn-buscar");
     const gerenciarBtn = document.getElementById("btn-gerenciar");

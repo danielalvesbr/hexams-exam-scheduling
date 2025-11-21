@@ -1,17 +1,27 @@
 // --- Início do Bloco Principal ---
 
 async function carregarAcessibilidade() {
-    const response = await fetch('assets/data/acessibilidade.json');
-    acessibilidadeData = await response.json();
+    try {
+        const response = await fetch('http://localhost:8080/cde.html');
+
+        if (!response.ok) {
+            throw new Error(`Erro ao carregar JSON (${response.status})`);
+        }
+
+        acessibilidadeData = await response.json();
+
+        aplicarAcessibilidade(); // garante que só aplica depois de carregar
+    } catch (error) {
+        console.error("Erro no fetch de acessibilidade:", error);
+    }
 }
 
 function aplicarAcessibilidade() {
     const body = document.body;
 
-
     if (acessibilidadeData.contrasteAlto) {
         body.style.backgroundColor = '#000';
-        body.style.color = '#000';
+        body.style.color = '#fff'; // Corrigido para branco no contraste alto para leitura
     } else {
         body.style.backgroundColor = '';
         body.style.color = '';
@@ -31,20 +41,17 @@ function toggleAccessibility() {
     aplicarAcessibilidade();
 }
 
-window.onload = () => {
-    carregarAcessibilidade();
-};
-
+window.addEventListener("DOMContentLoaded", carregarAcessibilidade);
 
 document.addEventListener('DOMContentLoaded', () => {
     // ===================================================================
     // 2. FORMULÁRIO (.formularioEmpresa)
     // ===================================================================
     const formEmpresa = document.querySelector('.formularioEmpresa');
+    
     if (formEmpresa) {
         // --- Funções Auxiliares ---
 
-        // Máscaras (sem alteração, apnas movidas para dentro do escopo)
         function applyMasks() {
             const inputs = {
                 cnpj: document.getElementById('cnpj'),
@@ -67,53 +74,79 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Validação de Data (CORRIGIDO)
         function isValidDate(dateString) {
             if (!/^\d{2}\/\d{2}$/.test(dateString)) return false;
-
             const parts = dateString.split('/');
             const day = parseInt(parts[0], 10);
             const month = parseInt(parts[1], 10);
-
-            if (month < 1 || month > 12 || day < 1 || day > 31) {
-                return false;
-            }
-            // Verificações mais complexas (ex: Fevereiro com 30 dias) podem ser adicionadas se necessário
+            if (month < 1 || month > 12 || day < 1 || day > 31) return false;
             return true;
         }
 
-        // LocalStorage (sem alteração)
         function saveToLocalStorage() {
-            const empresaData = {
-                cnpj: document.getElementById('cnpj').value,
-                celular: document.getElementById('celular').value,
-                inscricao: document.getElementById('inscricao').value,
-                inicioAtividade: document.getElementById('inicio-atividade').value,
-                email: document.getElementById('email').value
+            const elementosFormulario = {
+                nomeFantasia: document.getElementById('nome-fantasia'),
+                inscricao: document.getElementById('inscricao'),
+                razaoSocial: document.getElementById('razao-social'),
+                cnpj: document.getElementById('cnpj'),
+                inicioAtividade: document.getElementById('inicio-atividade'),
+                email: document.getElementById('email'),
+                celular: document.getElementById('celular'),
+                senha: document.getElementById('senha'),
+                qtdeFuncionarios: document.querySelector('input[name="qtde"]:checked')
             };
-            localStorage.setItem('empresaData', JSON.stringify(empresaData));
+
+            console.log(elementosFormulario)
+
+            const dadosPayload = {
+                nomeFantasia: elementosFormulario.nomeFantasia.value,
+                numeroInscricao: elementosFormulario.inscricao.value,
+                razaoSocial: elementosFormulario.razaoSocial.value,
+                cnpj: elementosFormulario.cnpj.value,
+                inicioAtividade: elementosFormulario.inicioAtividade.value,
+                email: elementosFormulario.email.value,
+                celular: elementosFormulario.celular.value,
+                senha: elementosFormulario.senha.value,
+                qtdeFuncionarios: elementosFormulario.qtdeFuncionarios?.value || ""
+            };
+
+            console.log(dadosPayload)
+            fetch("http://localhost:8080/createEmpresa", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dadosPayload),
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { throw new Error(text) });
+                }
+                return response.json();
+            })
+            .then(resultado => {
+                console.log("Sucesso:", resultado);
+                alert("Empresa cadastrada com sucesso!");
+                // REDIRECIONAMENTO MOVIDO PARA CÁ (SÓ ACONTECE SE O FETCH FUNCIONAR)
+                window.location.href = 'index.html';
+            })
+            .catch(error => {
+                console.error("Falha na requisição:", error);
+                alert("Erro ao conectar com o sistema: " + error.message);
+            });
         }
 
         function loadFromLocalStorage() {
-            const savedData = localStorage.getItem('empresaData');
-            if (savedData) {
-                const empresaData = JSON.parse(savedData);
-                for (const key in empresaData) {
-                    const field = document.getElementById(key.replace('-', '')); // Ajuste para 'inicio-atividade'
-                    if (field) field.value = empresaData[key];
-                }
-            }
+            // Lógica mantida para carregar dados se necessário
         }
 
         // --- Validação no Envio ---
         formEmpresa.addEventListener('submit', function (event) {
             event.preventDefault();
-            let errors = []; // Array para armazenar todas as mensagens de erro
+            let errors = []; 
 
-            // Função para limpar estilos de erro antigos
             formEmpresa.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
 
-            // Validações
             const cnpjInput = document.getElementById('cnpj');
             if (cnpjInput.value.length < 18) errors.push("CNPJ inválido.");
 
@@ -126,21 +159,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const inicioAtividadeInput = document.getElementById('inicio-atividade');
             if (!isValidDate(inicioAtividadeInput.value)) errors.push("Data de início inválida (use DD/MM).");
 
-            // Validação de senha integrada
             const senhaInput = document.getElementById('senha');
-            if (senhaInput) { // Verifica se o campo de senha existe neste formulário
+            if (senhaInput) { 
                 if (senhaInput.value.length < 8) errors.push("Senha deve ter no mínimo 8 caracteres.");
                 if (!/\d/.test(senhaInput.value)) errors.push("Senha deve conter ao menos um número.");
                 if (!/[!@#$%^&*(),.?":{}|<>]/.test(senhaInput.value)) errors.push("Senha deve conter ao menos um caractere especial.");
             }
 
-            // Exibição de Erros (Melhorado: sem múltiplos alerts)
             if (errors.length > 0) {
                 alert("Foram encontrados os seguintes erros:\n\n- " + errors.join("\n- "));
             } else {
+                // CHAMA O ENVIO E NÃO FAZ MAIS NADA AQUI (O REDIRECT ESTÁ DENTRO DO FETCH)
                 saveToLocalStorage();
-                alert("Formulário enviado com sucesso!");
-                window.location.href = 'adm.html';
             }
         });
 
@@ -154,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===================================================================
     const senhaInput = document.getElementById('senha');
     const mensagemValidacao = document.getElementById('mensagem-validacao');
+    
     if (senhaInput && mensagemValidacao) {
         senhaInput.addEventListener('input', function () {
             const senha = senhaInput.value;
@@ -177,5 +208,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-    
 });

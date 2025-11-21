@@ -1,0 +1,12 @@
+{
+    "mainClass": "com.hexamsorg.App",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "App",
+            "request": "launch",
+            "mainClass": "com.hexamsorg.App",
+            "projectName": "hexamsorg"
+        }
+    ]
+}

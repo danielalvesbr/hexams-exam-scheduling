@@ -1,0 +1,16 @@
+{
+  "idEmpresa": 1,
+  "nome": "Fulano de Tal",
+  "cpf": "12345678900",
+  "telefone": "11999999999",
+  "email": "fulano@exemplo.com",
+  "dataNascimento": "1990-05-10",
+  "cargo": "Técnico",
+  "cep": "01001000",
+  "endereco": "Praça da Sé",
+  "numero": "100",
+  "bairro": "Sé",
+  "cidade": "São Paulo",
+  "uf": "SP",
+  "senha": "mud@r123"
+}

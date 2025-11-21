@@ -21,9 +21,6 @@ public class FuncionarioService {
             // Converte JSON do front para o objeto Funcionario
             Funcionario f = gson.fromJson(req.body(), Funcionario.class);
 
-            // Criptografia de senha, caso exista
-            f.hashPassword();
-
             System.out.println(f.toString());
 
             // Salva no banco via DAO

@@ -35,4 +35,42 @@ public class FuncionarioDAO extends DAO {
             System.out.println("Funcionário " + f.getNome() + " foi salvo com sucesso!");
         }
     }
+
+    public Funcionario getFuncionarioByCPF(String cpf) throws Exception {
+
+        String sql = "SELECT * FROM funcionario " 
+                   + "WHERE REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), ' ', '') = ? " 
+                   + "LIMIT 1";
+    
+
+
+        try (Connection conn = super.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, cpf);
+
+            var rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return new Funcionario(
+                    rs.getLong("id_funcionario"),
+                    rs.getLong("id_empresa"),
+                    rs.getString("nome"),
+                    rs.getString("cpf"),
+                    rs.getString("data_nascimento"),
+                    rs.getString("telefone"),
+                    rs.getString("email"),
+                    rs.getString("cep"),
+                    rs.getString("endereco"),
+                    rs.getString("numero"),
+                    rs.getString("bairro"),
+                    rs.getString("cidade"),
+                    rs.getString("uf")
+                );
+            }
+
+            return null;
+        }
+}
+
 }

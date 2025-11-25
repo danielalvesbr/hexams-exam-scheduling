@@ -1,327 +1,284 @@
-
 document.addEventListener('DOMContentLoaded', () => {
 
-    const elementosFormulario = {
-        form: document.getElementById("form-agendamento"),
-        buscaClinica: document.getElementById("busca-clinica"),
-        resultadosClinica: document.getElementById("resultados-clinica"),
-        idClinicaSelecionada: document.getElementById("id-clinica-selecionada"),
-        inputData: document.getElementById("input-data"),
-        tipoExame: document.getElementById("tipo-exame"),
-        botaoSubmit: document.querySelector("#form-agendamento .botao")
-    };
-
-    console.log(elementosFormulario);
-
-    // Monta o payload com os valores
-    const dadosPayload = {
-        idAgendamento: 0, // normalmente gerado pelo backend
-        idFuncionario: 0, // pode vir do login ou outro campo oculto
-        idClinica: elementosFormulario.idClinicaSelecionada.value,
-        idExame: elementosFormulario.tipoExame.value,
-        dataAgendada: elementosFormulario.inputData.value, // yyyy-MM-dd
-        horaAgendada: "00:00:00", // se não tiver campo de hora
-        status: "Pendente",
-        resultado: ""
-    };
-
-    console.log(dadosPayload);
-
-    fetch("http://localhost:8080/createAgendamento", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(dadosPayload)
-    })
-    .then(response => {
-        if (!response.ok) {
-            return response.text().then(text => { throw new Error(text) });
-        }
-        return response.json();
-    })
-    .then(resultado => {
-        console.log("Sucesso:", resultado);
-        alert("Agendamento criado com sucesso!");
-        window.location.href = 'agendamentos.html';
-    })
-    .catch(error => {
-        console.error("Falha na requisição:", error);
-        alert("Erro ao conectar com o sistema: " + error.message);
-    });
-    
-    // --- ELEMENTOS E VARIÁVEIS ---
+    // ======== ELEMENTOS DA TELA ========
     const spanNomeFuncionario = document.getElementById('nome-funcionario');
     const spanCpfFuncionario = document.getElementById('cpf-funcionario');
     const listaConsultasBody = document.getElementById('lista-consultas');
-    
+
     const formAgendamento = document.getElementById('form-agendamento');
     const buscaClinicaInput = document.getElementById('busca-clinica');
     const resultadosClinicaDiv = document.getElementById('resultados-clinica');
     const idClinicaSelecionadaInput = document.getElementById('id-clinica-selecionada');
     const inputData = document.getElementById('input-data');
-    const selectTipoExame = document.getElementById('tipo-exame'); // NOVO ELEMENTO
-    
-    const API_BASE_CONSULTAS = 'http://localhost:8082/api/consultas';
-    const API_BASE_FUNCIONARIOS = 'http://localhost:8082/api/funcionarios';
-    const API_BASE_CLINICAS = 'http://localhost:8082/api/clinicas';
+    const selectTipoExame = document.getElementById('tipo-exame');
+
+    // ======== API BASES ========
+    const API_CONSULTAS = 'http://localhost:8082/api/consultas';
+    const API_FUNCIONARIOS = 'http://localhost:8082/api/funcionarios';
+    const API_CLINICAS = 'http://localhost:8082/api/clinicas';
 
     let cpfFuncionarioLimpo = null;
-    let debounceTimer; // Para otimizar a busca de clínicas
+    let debounceTimer;
 
-    // --- FUNÇÕES DE UTILIDADE ---
-    
-    function formatarCpf(cpfLimpo) {
-        if (!cpfLimpo || cpfLimpo.length !== 11) return cpfLimpo;
-        return cpfLimpo.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+
+    // ======== FIX: LOADER INFINITO AO VOLTAR ========
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            document.querySelector(".overlay")?.style.display = "none";
+            document.querySelector(".loader")?.style.display = "none";
+        }
+    });
+
+
+    // ======== FORMATA CPF ========
+    function formatarCpf(cpf) {
+        if (!cpf || cpf.length !== 11) return cpf;
+        return cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
     }
 
-    // --- CARREGAMENTO INICIAL ---
 
+    // ======================================================
+    // 1️⃣ CARREGAR FUNCIONÁRIO (via CPF enviado pela URL)
+    // ======================================================
     async function carregarDadosFuncionario() {
         const params = new URLSearchParams(window.location.search);
         const cpfParam = params.get('cpf');
-        
+
         if (!cpfParam) {
-            alert('ERRO: CPF do funcionário não foi encontrado na URL.');
-            window.location.href = '/adm.html';
+            alert('Erro: CPF do funcionário não encontrado.');
+            window.location.href = 'adm.html';
             return;
         }
 
-        cpfFuncionarioLimpo = cpfParam.replace(/\D/g, ''); 
+        cpfFuncionarioLimpo = cpfParam.replace(/\D/g, '');
 
         try {
-            // GET /api/funcionarios/:cpf
-            const response = await fetch(`${API_BASE_FUNCIONARIOS}/${cpfFuncionarioLimpo}`);
+            const response = await fetch(`${API_FUNCIONARIOS}/${cpfFuncionarioLimpo}`);
 
-            if (response.ok) {
-                const funcionario = await response.json();
-                spanNomeFuncionario.textContent = funcionario.nome;
-                spanCpfFuncionario.textContent = formatarCpf(cpfFuncionarioLimpo);
-                
-                carregarConsultas(); 
-            } else {
-                spanNomeFuncionario.textContent = 'Funcionário Inválido';
-                spanCpfFuncionario.textContent = formatarCpf(cpfFuncionarioLimpo);
-            }
-        } catch (error) {
-            console.error("Falha ao carregar dados do funcionário:", error);
-            spanNomeFuncionario.textContent = 'Erro de Conexão.';
+            if (!response.ok) throw new Error("Funcionário não encontrado");
+
+            const funcionario = await response.json();
+
+            spanNomeFuncionario.textContent = funcionario.nome;
+            spanCpfFuncionario.textContent = formatarCpf(cpfFuncionarioLimpo);
+
+            carregarConsultas();
+
+        } catch (err) {
+            console.error(err);
+            spanNomeFuncionario.textContent = 'Funcionário inválido.';
+            spanCpfFuncionario.textContent = formatarCpf(cpfFuncionarioLimpo);
         }
     }
 
-    // --- LISTAGEM DE CONSULTAS E RENDERIZAÇÃO DE PDF ---
-    
-    async function carregarConsultas() {
-        // AJUSTADO: Colspan para 5 colunas
-        listaConsultasBody.innerHTML = '<tr><td colspan="5" class="text-center">Carregando consultas...</td></tr>';
-        
-        try {
-            // GET /api/consultas/:cpfFuncionario
-            const response = await fetch(`${API_BASE_CONSULTAS}/${cpfFuncionarioLimpo}`);
 
-            if (!response.ok) throw new Error('Falha ao buscar consultas.');
-            
+    // ======================================================
+    // 2️⃣ CARREGAR CONSULTAS DO FUNCIONÁRIO
+    // ======================================================
+    async function carregarConsultas() {
+        listaConsultasBody.innerHTML =
+            '<tr><td colspan="5" class="text-center">Carregando consultas...</td></tr>';
+
+        try {
+            const response = await fetch(`${API_CONSULTAS}/${cpfFuncionarioLimpo}`);
+
+            if (!response.ok) throw new Error("Erro ao listar consultas");
+
             const consultas = await response.json();
-            listaConsultasBody.innerHTML = ''; 
+
+            listaConsultasBody.innerHTML = '';
 
             if (consultas.length === 0) {
-                // AJUSTADO: Colspan para 5 colunas
-                listaConsultasBody.innerHTML = '<tr><td colspan="5" class="text-center">Nenhuma consulta agendada para este funcionário.</td></tr>';
+                listaConsultasBody.innerHTML =
+                    '<tr><td colspan="5" class="text-center">Nenhuma consulta agendada.</td></tr>';
                 return;
             }
 
-            consultas.forEach(consulta => {
-                let acoesHtml = '';
-                // O back-end retorna a data como String "YYYY-MM-DD"
-                const dataFormatada = new Date(consulta.data).toLocaleDateString('pt-BR', { timeZone: 'UTC' }); 
+            consultas.forEach((consulta) => {
+                const dataFormatada = new Date(consulta.data)
+                    .toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+
+                let acoes = "";
 
                 if (consulta.nomeArquivoPdf) {
-                    // Se há PDF, mostra link de Download (Rota 4)
-                    acoesHtml = `<a href="${API_BASE_CONSULTAS}/${consulta.id}/pdf" class="btn btn-success btn-sm" download>Download PDF</a>`;
+                    acoes = `
+                        <a href="${API_CONSULTAS}/${consulta.id}/pdf"
+                           class="btn btn-success btn-sm"
+                           download>Download PDF</a>`;
                 } else {
-                    // Se não há PDF, mostra formulário de Upload (Rota 3)
-                    acoesHtml = `
-                        <form class="form-upload-pdf" data-id="${consulta.id}">
-                            <input type="file" name="pdfFile" class="form-control form-control-sm" required accept="application/pdf">
-                            <button type="submit" class="btn btn-primary btn-sm mt-1 w-100">Enviar Resultado</button>
-                        </form>
-                    `;
+                    acoes = `
+                        <form class="form-upload" data-id="${consulta.id}">
+                            <input type="file" required accept="application/pdf"
+                                   class="form-control form-control-sm">
+                            <button class="btn btn-primary btn-sm mt-1 w-100">Enviar</button>
+                        </form>`;
                 }
 
                 const tr = document.createElement('tr');
+
                 tr.innerHTML = `
-                    <td>${consulta.nomeClinica || 'N/A'}</td>
+                    <td>${consulta.nomeClinica}</td>
                     <td>${dataFormatada}</td>
-                    <td>${consulta.tipoExame || 'N/A'}</td> <td>${consulta.status}</td>
-                    <td>${acoesHtml}</td>
+                    <td>${consulta.tipoExame}</td>
+                    <td>${consulta.status}</td>
+                    <td>${acoes}</td>
                 `;
+
                 listaConsultasBody.appendChild(tr);
             });
-            
-            adicionarListenersDeUpload();
-        } catch (error) {
-            console.error("Falha ao carregar consultas:", error);
-            // AJUSTADO: Colspan para 5 colunas
-            listaConsultasBody.innerHTML = '<tr><td colspan="5" class="text-center">Erro ao carregar consultas.</td></tr>';
+
+            ativarUpload();
+
+        } catch (err) {
+            console.error(err);
+            listaConsultasBody.innerHTML =
+                '<tr><td colspan="5" class="text-center">Erro ao carregar consultas.</td></tr>';
         }
     }
 
-    // --- LÓGICA DE UPLOAD DE PDF ---
 
-    function adicionarListenersDeUpload() {
-        document.querySelectorAll('.form-upload-pdf').forEach(form => {
-            form.addEventListener('submit', async (e) => {
+    // ======================================================
+    // 3️⃣ UPLOAD DE PDF DO RESULTADO
+    // ======================================================
+    function ativarUpload() {
+        document.querySelectorAll(".form-upload").forEach(form => {
+            form.addEventListener("submit", async (e) => {
                 e.preventDefault();
-                const consultaId = e.target.dataset.id;
-                const fileInput = e.target.querySelector('input[type="file"]');
-                const submitButton = e.target.querySelector('button[type="submit"]');
-                
-                if (fileInput.files.length === 0) {
-                    alert('Por favor, selecione um arquivo PDF.');
-                    return;
-                }
 
-                const originalButtonText = submitButton.textContent;
-                submitButton.disabled = true;
-                submitButton.textContent = 'Enviando...';
+                const id = form.dataset.id;
+                const arquivo = form.querySelector("input[type='file']").files[0];
 
-                const formData = new FormData();
-                formData.append('pdfFile', fileInput.files[0]);
+                if (!arquivo) return alert("Selecione um PDF.");
+
+                const fd = new FormData();
+                fd.append("pdfFile", arquivo);
 
                 try {
-                    // ROTA 3: POST /api/consultas/:consultaId/pdf
-                    const response = await fetch(`${API_BASE_CONSULTAS}/${consultaId}/pdf`, {
-                        method: 'POST',
-                        body: formData // Envia o multipart/form-data
+                    const r = await fetch(`${API_CONSULTAS}/${id}/pdf`, {
+                        method: "POST",
+                        body: fd
                     });
 
-                    if (response.ok) {
-                        alert('Resultado enviado com sucesso!');
-                        carregarConsultas(); // Atualiza a tabela
+                    if (r.ok) {
+                        alert("PDF enviado com sucesso!");
+                        carregarConsultas();
                     } else {
-                        const erro = await response.json();
-                        alert(`Falha no envio do arquivo: ${erro.message || 'Erro no servidor.'}`);
+                        alert("Erro ao enviar PDF.");
                     }
-                } catch (error) {
-                    console.error("Erro no upload:", error);
-                    alert('Ocorreu um erro de conexão ao enviar o PDF.');
-                } finally {
-                    submitButton.disabled = false;
-                    submitButton.textContent = originalButtonText;
+
+                } catch (err) {
+                    alert("Falha de conexão.");
+                    console.error(err);
                 }
             });
         });
     }
 
-    // --- LÓGICA DE BUSCA DE CLÍNICAS (Autocomplete) ---
 
+    // ======================================================
+    // 4️⃣ BUSCA DE CLÍNICAS (AUTOCOMPLETE)
+    // ======================================================
     async function buscarClinicas(nome) {
         try {
-            // GET /api/clinicas?nome=:nome
-            const response = await fetch(`${API_BASE_CLINICAS}?nome=${encodeURIComponent(nome)}`);
+            const response = await fetch(`${API_CLINICAS}?nome=${encodeURIComponent(nome)}`);
 
-            if (!response.ok) throw new Error('Erro na busca de clínicas.');
-            
+            if (!response.ok) throw new Error();
+
             const clinicas = await response.json();
             exibirResultadosClinica(clinicas);
-        } catch (error) {
-            console.error("Erro ao buscar clínicas:", error);
+
+        } catch {
             resultadosClinicaDiv.innerHTML = '<div class="list-group-item">Erro ao buscar.</div>';
         }
     }
 
     function exibirResultadosClinica(clinicas) {
         resultadosClinicaDiv.innerHTML = '';
+
         if (clinicas.length === 0) {
-            resultadosClinicaDiv.innerHTML = '<div class="list-group-item">Nenhuma clínica encontrada.</div>';
+            resultadosClinicaDiv.innerHTML = '<div class="list-group-item">Nenhuma encontrada.</div>';
             return;
         }
 
-        clinicas.forEach(clinica => {
+        clinicas.forEach(c => {
             const item = document.createElement('a');
-            item.href = '#';
-            item.className = 'list-group-item list-group-item-action';
-            item.textContent = `${clinica.nome} (${clinica.endereco || 'Endereço não disponível'})`;
-            
-            item.addEventListener('click', (e) => {
+            item.href = "#";
+            item.className = "list-group-item list-group-item-action";
+            item.textContent = `${c.nome} (${c.endereco})`;
+
+            item.onclick = (e) => {
                 e.preventDefault();
-                buscaClinicaInput.value = clinica.nome;
-                idClinicaSelecionadaInput.value = clinica.id; // Define o ID para o POST
-                resultadosClinicaDiv.innerHTML = '';
-            });
+                buscaClinicaInput.value = c.nome;
+                idClinicaSelecionadaInput.value = c.id;
+                resultadosClinicaDiv.innerHTML = "";
+            };
+
             resultadosClinicaDiv.appendChild(item);
         });
     }
 
-    buscaClinicaInput.addEventListener('input', () => {
+    buscaClinicaInput.addEventListener("input", () => {
         clearTimeout(debounceTimer);
-        const termoBusca = buscaClinicaInput.value;
 
-        if (termoBusca.length < 3) {
-            resultadosClinicaDiv.innerHTML = '';
+        if (buscaClinicaInput.value.length < 3) {
+            resultadosClinicaDiv.innerHTML = "";
             return;
         }
 
         debounceTimer = setTimeout(() => {
-            buscarClinicas(termoBusca);
+            buscarClinicas(buscaClinicaInput.value);
         }, 300);
     });
 
-    // --- AGENDAR NOVA CONSULTA (POST) ---
 
-    formAgendamento.addEventListener('submit', async (e) => {
+    // ======================================================
+    // 5️⃣ CRIAR NOVO AGENDAMENTO (POST)
+    // ======================================================
+    formAgendamento.addEventListener("submit", async (e) => {
         e.preventDefault();
-        
+
         const idClinica = idClinicaSelecionadaInput.value;
-        const data = inputData.value; // YYYY-MM-DD
-        const tipoExame = selectTipoExame.value; // NOVO CAMPO
-        
-        if (!idClinica) {
-            alert('Por favor, pesquise e selecione uma clínica da lista.');
-            return;
-        }
-        if (!data) {
-            alert('Por favor, selecione uma data para o agendamento.');
-            return;
-        }
-        if (!tipoExame) {
-            alert('Por favor, selecione o tipo de exame.');
-            return;
-        }
+        const data = inputData.value;
+        const tipoExame = selectTipoExame.value;
+
+        if (!idClinica) return alert("Selecione uma clínica!");
+        if (!data) return alert("Selecione uma data!");
+        if (!tipoExame) return alert("Selecione o tipo de exame!");
 
         const novaConsulta = {
             cpfFuncionario: cpfFuncionarioLimpo,
             idClinica: parseInt(idClinica),
             data: data,
-            tipoExame: tipoExame // NOVO CAMPO ADICIONADO AO PAYLOAD
+            tipoExame: tipoExame
         };
-        
+
         try {
-            // ROTA 1: POST /api/consultas
-            const response = await fetch(API_BASE_CONSULTAS, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const r = await fetch(API_CONSULTAS, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(novaConsulta)
             });
 
-            const respostaJson = await response.json();
+            const json = await r.json();
 
-            if (response.ok || response.status === 201) {
-                alert('Consulta agendada com sucesso!');
-                carregarConsultas(); // Atualiza a lista
+            if (r.ok || r.status === 201) {
+                alert("Consulta agendada!");
                 formAgendamento.reset();
-                idClinicaSelecionadaInput.value = '';
-                resultadosClinicaDiv.innerHTML = '';
+                resultadosClinicaDiv.innerHTML = "";
+                carregarConsultas();
             } else {
-                alert(`Ocorreu um erro ao agendar a consulta: ${respostaJson.message || 'Erro desconhecido.'}`);
+                alert("Erro: " + json.message);
             }
-        } catch (error) {
-            console.error("Erro ao agendar:", error);
-            alert(`Ocorreu um erro de conexão ao agendar.`);
+
+        } catch (err) {
+            console.error(err);
+            alert("Erro de conexão.");
         }
     });
 
-    // --- INICIALIZAÇÃO ---
+
+    // ======================================================
+    // 🔥 INICIO DO SCRIPT
+    // ======================================================
     carregarDadosFuncionario();
 });

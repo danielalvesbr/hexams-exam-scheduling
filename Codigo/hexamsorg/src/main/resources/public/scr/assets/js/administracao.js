@@ -1,6 +1,6 @@
 
 async function carregarAcessibilidade() {
-    const response = await fetch('assets/data/acessibilidade.json');
+    const response = await fetch('assets/js/acessibilidade.js');
     acessibilidadeData = await response.json();
 }
 
@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Função principal de busca (versão melhorada que ignora formatação do CPF)
-    function buscarFuncionario() {
+    async function buscarFuncionario() {
         const cpfBuscado = buscaInput.value;
 
         if (!cpfBuscado) {
@@ -94,26 +94,47 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Carrega os funcionários salvos no localStorage (pela página cdf.js)
-        const funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
-        
-        // Limpa a formatação (pontos, traços) do CPF digitado para a busca
-        const cpfBuscadoLimpo = cpfBuscado.replace(/\D/g, '');
+        const cpfLimpo = cpfBuscado.replace(/\D/g, "");
 
-        // Procura pelo funcionário comparando apenas os números do CPF
-        const funcionarioEncontrado = funcionarios.find(f => {
-            const cpfSalvoLimpo = f.cpf.replace(/\D/g, ''); // Limpa também o CPF salvo
-            return cpfSalvoLimpo === cpfBuscadoLimpo;
-        });
+        // Mostra o overlay enquanto busca
+        overlay.style.visibility = "visible";
 
-        if (funcionarioEncontrado) {
+        try {
+            const response = await fetch(`http://localhost:8080/getFuncionario?cpf=${cpfLimpo}`, {
+                method: "GET",
+                headers: { "Content-Type": "application/json" }
+            });
+
+            if (!response.ok) {
+                throw new Error("Funcionário não encontrado");
+            }
+
+            const funcionario = await response.json();
+
+            // Ajuste: no banco o campo é "dataNascimento"
+            funcionario.data = funcionario.dataNascimento;
+
+            // Os campos de endereço vêm soltos no banco, então criamos o objeto esperado
+            funcionario.endereco = {
+                cep: funcionario.cep,
+                logradouro: funcionario.endereco,
+                bairro: funcionario.bairro,
+                numero: funcionario.numero,
+                cidade: funcionario.cidade,
+                uf: funcionario.uf
+            };
+
+            preencherFormulario(funcionario);
             alert("Funcionário encontrado!");
-            preencherFormulario(funcionarioEncontrado);
-        } else {
+
+        } catch (error) {
             alert("Nenhum funcionário encontrado com o CPF informado.");
             limparFormulario();
         }
+
+        overlay.style.visibility = "hidden";
     }
+
 
     // --- EVENT LISTENERS (QUEM ACIONA AS FUNÇÕES) ---
 
@@ -129,11 +150,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Mantém a sua lógica original do overlay
     gerenciarBtn.addEventListener("click", () => {
-        overlay.style.visibility = "visible";
-        // Esconde o overlay depois de um tempo (ex: 2 segundos)
+        overlay.style.display = "flex"; // mostra o loader
+
         setTimeout(() => {
-            overlay.style.visibility = "hidden";
-        }, 2000);
+            window.location.href = "agendamento.html"; // <<< ALTERAR AQUI
+        }, 600); // tempo curto pra UX melhor
     });
 
     // Adiciona máscara de CPF ao campo de busca para facilitar a digitação

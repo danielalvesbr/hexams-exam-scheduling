@@ -1,4 +1,4 @@
-# Documentação do Projeto MoveSmart
+# Documentação do Projeto HexamsOrg
 
 ## Visão Geral
 

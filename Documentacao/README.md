@@ -54,7 +54,7 @@ Desenvolver uma ferramenta digital para automatizar o controçe de agendamento e
 
 ## Sustentabilidade
 
-
+- Planos de baixo custo : Iniciamente a ideia é se manter com planos pagos pelas empresas.
 
 ## Implementação Prática
 
@@ -82,6 +82,8 @@ Retornar - Pode voltar para administração e refazer o ciclo para agendamento.
     - PostgreSQL
 #### Hospedagem:
     - Azure
+#### IDE:
+    - Eclipse
 #### IA : 
     -LLAMA3
 

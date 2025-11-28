@@ -1,7 +1,6 @@
 package com.hexamsorg.controller;
 
 import static spark.Spark.*;
-
 import com.hexamsorg.services.AgendamentoService;
 
 public class AgendamentoController {
@@ -14,12 +13,18 @@ public class AgendamentoController {
 
         AgendamentoService service = new AgendamentoService();
 
-        get("/getAgendamento", (req, res) -> "Retorna Agendamento");
+        // Rota para listar todos os agendamentos
+        get("/getAgendamento", (req, res) -> {
+            res.type("application/json");
+            return "[]";
+        });
 
+
+        // Rota para criar novo agendamento
         post("/createAgendamento", (req, res) -> service.createAgendamento(req, res));
 
+        // Placeholder para update e delete
         put("/updateAgendamento", (req, res) -> "Update Agendamento");
-
         delete("/deleteAgendamento", (req, res) -> "Delete Agendamento");
     }
 }

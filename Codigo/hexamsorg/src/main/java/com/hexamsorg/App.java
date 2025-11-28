@@ -20,7 +20,6 @@ public class App
             EmpresaController.startRoutes();
             AgendamentoController.startRoutes();
             ClinicaController.startRoutes();
-            ExameController.startRoutes();
             FuncionarioController.startRoutes();
             TipoExameController.startRoutes();
 

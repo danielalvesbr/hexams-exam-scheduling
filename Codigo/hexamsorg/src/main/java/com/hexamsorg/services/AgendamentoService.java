@@ -3,9 +3,10 @@ package com.hexamsorg.services;
 import com.google.gson.Gson;
 import com.hexamsorg.DAO.AgendamentoDAO;
 import com.hexamsorg.models.Agendamento;
-
 import spark.Request;
 import spark.Response;
+
+import java.util.List;
 
 public class AgendamentoService {
 
@@ -15,18 +16,14 @@ public class AgendamentoService {
         this.DAO = new AgendamentoDAO();
     }
 
+    // Criar novo agendamento
     public Object createAgendamento(Request req, Response res) {
-
         Gson gson = new Gson();
 
         try {
-            // JSON → objeto
             Agendamento ag = gson.fromJson(req.body(), Agendamento.class);
+            System.out.println("Novo agendamento: " + ag.toString());
 
-            // Debug
-            System.out.println(ag.toString());
-
-            // Salvar via DAO
             DAO.saveAgendamento(ag);
 
             res.status(201);
@@ -37,17 +34,26 @@ public class AgendamentoService {
             res.status(500);
             res.type("application/json");
 
-            System.out.println("Erro ao criar agendamento: " + ex.getMessage());
+            System.err.println("Erro ao criar agendamento: " + ex.getMessage());
+            return gson.toJson(new ErrorResponse("Falha ao criar agendamento.", ex.getMessage()));
+        }
+    }
 
-            return gson.toJson(new ErrorResponse(
-                "Falha no servidor ao criar agendamento.",
-                ex.getMessage()
-            ));
+    // Listar todos os agendamentos
+    public Object getAllAgendamentos(Request req, Response res) {
+        Gson gson = new Gson();
+        try {
+            List<Agendamento> agendamentos = DAO.getAllAgendamentos();
+            res.type("application/json");
+            return gson.toJson(agendamentos);
+        } catch (Exception e) {
+            res.status(500);
+            return gson.toJson(new ErrorResponse("Falha ao buscar agendamentos", e.getMessage()));
         }
     }
 }
 
-// Mesmo ErrorResponse
+// Classe para erro
 class ErrorResponse {
     String message;
     String details;

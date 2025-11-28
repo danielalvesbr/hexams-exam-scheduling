@@ -8,12 +8,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 public class Agendamento {
-    private long idAgendamento;
-    private long idFuncionario;
-    private long idClinica;
-    private long idExame;
+    private String cpfFuncionario; // CPF do funcionário
+    private String nomeClinica;
+    private String tipoExame;
     private String dataAgendada; // yyyy-MM-dd
-    private String horaAgendada; // HH:mm:ss
-    private String status;
-    private String resultado;
+    private String horaAgendada; // HH:mm
 }

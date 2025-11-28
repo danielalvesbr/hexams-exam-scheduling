@@ -62,23 +62,66 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- FUNÇÕES ---
 
+    function formatarCPF(cpf) {
+    cpf = cpf.replace(/\D/g, ""); // remove tudo que não é número
+    return cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+}
+
     // Função para preencher o formulário com os dados do funcionário
-    function preencherFormulario(funcionario) {
-        displayFields.nome.value = funcionario.nome;
-        // A data vem como 'AAAA-MM-DD', então formatamos para DD/MM/AAAA
-        displayFields.dataNascimento.value = funcionario.data.split('-').reverse().join('/');
-        displayFields.cpf.value = funcionario.cpf;
-        displayFields.telefone.value = funcionario.telefone;
-        displayFields.email.value = funcionario.email;
-        
-        // Preenche os dados de endereço, que estão em um objeto aninhado
-        displayFields.cep.value = funcionario.endereco.cep;
-        displayFields.endereco.value = funcionario.endereco.logradouro;
-        displayFields.bairro.value = funcionario.endereco.bairro;
-        displayFields.numero.value = funcionario.endereco.numero;
-        displayFields.cidade.value = funcionario.endereco.cidade;
-        displayFields.uf.value = funcionario.endereco.uf;
+function preencherFormulario(funcionario) {
+    displayFields.nome.value = funcionario.nome;
+
+    displayFields.dataNascimento.value = funcionario.data 
+        ? funcionario.data.split('-').reverse().join('/')
+        : "";
+
+    // FORMATA ANTES DE MOSTRAR
+    const cpfFormatado = formatarCPF(funcionario.cpf);
+    displayFields.cpf.value = cpfFormatado;
+
+    displayFields.telefone.value = funcionario.telefone;
+    displayFields.email.value = funcionario.email;
+
+    displayFields.cep.value = funcionario.endereco.cep;
+    displayFields.endereco.value = funcionario.endereco.logradouro;
+    displayFields.bairro.value = funcionario.endereco.bairro;
+    displayFields.numero.value = funcionario.endereco.numero;
+    displayFields.cidade.value = funcionario.endereco.cidade;
+    displayFields.uf.value = funcionario.endereco.uf;
+}
+
+
+function carregarFuncionarioDoLocalStorage() {
+  try {
+    let funcionarioLS = localStorage.getItem("funcionario");
+
+    // fallback para lista local
+    if (!funcionarioLS) {
+      const lista = JSON.parse(localStorage.getItem("funcionarios") || "[]");
+      if (lista.length === 0) return null;
+      funcionarioLS = JSON.stringify(lista[lista.length - 1]);
     }
+
+    const funcionario = JSON.parse(funcionarioLS);
+
+    // normaliza campos (ex.: backend pode usar nomes diferentes)
+    funcionario.data = funcionario.dataNascimento || funcionario.data || funcionario.dataNascimento;
+    funcionario.endereco = funcionario.endereco || {
+      cep: funcionario.cep || '',
+      logradouro: funcionario.endereco || funcionario.endereco || '',
+      bairro: funcionario.bairro || '',
+      numero: funcionario.numero || '',
+      cidade: funcionario.cidade || '',
+      uf: funcionario.uf || ''
+    };
+
+    return funcionario;
+  } catch (err) {
+    console.error("Erro ao carregar funcionário do localStorage:", err);
+    return null;
+  }
+}
+
 
     // Função para limpar todos os campos do formulário de exibição
     function limparFormulario() {
@@ -87,53 +130,58 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Função principal de busca (versão melhorada que ignora formatação do CPF)
     async function buscarFuncionario() {
-        const cpfBuscado = buscaInput.value;
+    const cpfBuscado = buscaInput.value;
 
-        if (!cpfBuscado) {
-            alert("Por favor, digite um CPF para realizar a busca.");
-            return;
-        }
-
-        const cpfLimpo = cpfBuscado.replace(/\D/g, "");
-
-        // Mostra o overlay enquanto busca
-        overlay.style.visibility = "visible";
-
-        try {
-            const response = await fetch(`http://localhost:8080/getFuncionario?cpf=${cpfLimpo}`, {
-                method: "GET",
-                headers: { "Content-Type": "application/json" }
-            });
-
-            if (!response.ok) {
-                throw new Error("Funcionário não encontrado");
-            }
-
-            const funcionario = await response.json();
-
-            // Ajuste: no banco o campo é "dataNascimento"
-            funcionario.data = funcionario.dataNascimento;
-
-            // Os campos de endereço vêm soltos no banco, então criamos o objeto esperado
-            funcionario.endereco = {
-                cep: funcionario.cep,
-                logradouro: funcionario.endereco,
-                bairro: funcionario.bairro,
-                numero: funcionario.numero,
-                cidade: funcionario.cidade,
-                uf: funcionario.uf
-            };
-
-            preencherFormulario(funcionario);
-            alert("Funcionário encontrado!");
-
-        } catch (error) {
-            alert("Nenhum funcionário encontrado com o CPF informado.");
-            limparFormulario();
-        }
-
-        overlay.style.visibility = "hidden";
+    if (!cpfBuscado) {
+        alert("Por favor, digite um CPF para realizar a busca.");
+        return;
     }
+
+    const cpfLimpo = cpfBuscado.replace(/\D/g, "");
+    overlay.style.visibility = "visible";
+
+    try {
+        const response = await fetch(`http://localhost:8080/getFuncionario?cpf=${cpfLimpo}`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" }
+        });
+
+        if (!response.ok) {
+            throw new Error("Funcionário não encontrado");
+        }
+
+        const funcionario = await response.json();
+
+        // 🔥 AJUSTA PARA O FORMATO QUE SUA TELA ESPERA
+const funcionarioFormatado = {
+    nome: funcionario.nome,
+    data: funcionario.dataNascimento,
+    cpf: funcionario.cpf.replace(/\D/g, "").trim(),
+    telefone: funcionario.telefone,
+    email: funcionario.email,
+    endereco: {
+        cep: funcionario.cep,
+        logradouro: funcionario.endereco,   // backend manda endereço como STRING!!
+        bairro: funcionario.bairro,
+        numero: funcionario.numero,
+        cidade: funcionario.cidade,
+        uf: funcionario.uf
+    }
+};
+
+
+
+        preencherFormulario(funcionarioFormatado);
+        alert("Funcionário encontrado!");
+
+    } catch (error) {
+        alert("Nenhum funcionário encontrado com o CPF informado.");
+        limparFormulario();
+    }
+
+    overlay.style.visibility = "hidden";
+}
+
 
 
     // --- EVENT LISTENERS (QUEM ACIONA AS FUNÇÕES) ---

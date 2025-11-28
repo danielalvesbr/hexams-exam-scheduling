@@ -23,88 +23,123 @@
         <div>
             <button class="botao-sair" onclick="window.location.href='/adm.html'">
                 Voltar
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none"
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="#00FFD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="seta"
                     aria-hidden="true">
-                    <polyline points="15 18 9 12 15 6"></polyline>
+                    <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
             </button>
         </div>
     </header>
 
     <div class="content">
-        <h1>Gerenciamento de Consultas</h1>
 
-        <div class="card my-4 mx-auto" style="max-width: 800px;">
-            <div class="card-header bg-dark text-white">
-                <strong>Funcionário Selecionado</strong>
-            </div>
-            <div class="card-body">
-                <p class="card-text mb-1"><strong>Nome:</strong> <span id="nome-funcionario">Carregando...</span></p>
-                <p class="card-text"><strong>CPF:</strong> <span id="cpf-funcionario">Carregando...</span></p>
-            </div>
-        </div>
-        
         <div class="container">
-            <h2 class="mt-4">Consultas Agendadas</h2>
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead>
-                        <tr>
-                            <th scope="col">Clínica</th>
-                            <th scope="col">Data</th>
-                            <th scope="col">Tipo de Exame</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Resultado (PDF)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lista-consultas">
-                        <tr>
-                            <td colspan="5" class="text-center">Carregando consultas...</td>
-                        </tr>
-                        </tbody>
-                </table>
-            </div>
+        <h2 class="mt-4">Consultas Agendadas</h2>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">CPF Funcionário</th>
+                        <th scope="col">Clínica</th>
+                        <th scope="col">Tipo de Exame</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Hora</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-consultas">
+                    <tr>
+                        <td colspan="5" class="text-center">Carregando consultas...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
             <hr class="my-5">
 
             <h2>Agendar Nova Consulta</h2>
             <form id="form-agendamento" class="p-3 border rounded bg-light">
+
                 <div class="mb-3">
-                    <label for="busca-clinica" class="form-label">Pesquisar Clínica:</label>
-                    <input type="text" id="busca-clinica" class="form-control"
-                        placeholder="Digite o nome da clínica para buscar..." autocomplete="off">
-                    
-                    <div id="resultados-clinica" class="list-group mt-1 position-absolute" style="z-index: 1000;"></div>
-                    
-                    <input type="hidden" id="id-clinica-selecionada" name="idClinica" required>
+                    <label for="busca-funcionario" class="form-label">Buscar Funcionário pelo CPF:</label>
+
+                    <input type="text" id="busca-funcionario" class="form-control"
+                        placeholder="Digite o CPF do funcionário..." autocomplete="off">
+
+                    <div id="resultados-funcionario" class="list-group mt-1 position-absolute" style="z-index: 1000;">
+                    </div>
+
+                    <input type="hidden" id="cpf-funcionario-selecionado" name="CPF_Funcionario" required>
                 </div>
-                
+
+                <!-- 1) TIPO DE EXAME -->
+                <div class="mb-3">
+                    <label for="tipo-exame" class="form-label">Selecione o Tipo de Exame:</label>
+                    <select id="tipo-exame" class="form-select" name="idTipoExame" required>
+                        <option value="" disabled selected>Escolha um tipo de exame</option>
+
+                        <option value="1">Exame Clínico Ocupacional - ADMISSIONAL</option>
+                        <option value="2">Exame Clínico Ocupacional - DEMISSIONAL</option>
+                        <option value="3">Exame Clínico Ocupacional - PERIÓDICO Bienal (18-45 anos, sem risco)</option>
+                        <option value="4">Exame Clínico Ocupacional - PERIÓDICO Anual (Exposição a Riscos/Idade)
+                        </option>
+
+                        <option value="5">Audiometria</option>
+                        <option value="6">Acuidade Visual</option>
+                        <option value="7">Espirometria (Teste do Sopro)</option>
+                        <option value="8">Hemograma Completo</option>
+                        <option value="9">Glicemia</option>
+                        <option value="10">Colesterol e Triglicerídeos</option>
+                        <option value="11">Eletrocardiograma (ECG)</option>
+                        <option value="12">Eletroencefalograma (EEG)</option>
+                        <option value="13">Raio X de Tórax (Padrão OIT)</option>
+
+                    </select>
+                </div>
+
+                <!-- 2) DATA -->
                 <div class="mb-3">
                     <label for="input-data" class="form-label">Selecione a Data da Consulta:</label>
                     <input type="date" id="input-data" class="form-control" name="dataConsulta" required>
                 </div>
 
-                <div class="mb-3"> 
-                    <label for="tipo-exame" class="form-label">Selecione o Tipo de Exame:</label>
-                    <select id="tipo-exame" class="form-select" name="tipoExame" required>
-                        <option value="" disabled selected>Escolha um tipo de exame</option>
-                        <option value="Admissional">Admissional</option>
-                        <option value="Periódico">Periódico</option>
-                        <option value="Demissional">Demissional</option>
-                        <option value="Mudanca_de_Risco">Mudança de Risco</option>
-                        <option value="Retorno_ao_Trabalho">Retorno ao Trabalho</option>
+                <!-- 3) HORA -->
+                <div class="mb-3">
+                    <label for="input-hora" class="form-label">Selecione o Horário:</label>
+                    <input type="time" id="input-hora" class="form-control" name="horaConsulta" required>
+                </div>
+
+                <!-- CAMPO DE BUSCA DE CLÍNICA -->
+                <div class="mb-3">
+                    <label for="clinica-selecionada" class="form-label">Selecione a Clínica:</label>
+                    <select id="clinica-selecionada" class="form-select" name="idClinica" required>
+                        <option value="" disabled selected>Escolha uma clínica</option>
+
+                        <option value="1">Clínica Vida Saúde - Rua das Flores, São Paulo - SP</option>
+                        <option value="2">Instituto Bem-Estar - Avenida Brasil, Rio de Janeiro - RJ</option>
+                        <option value="3">Health+ Checkup Center - Rua Pernambuco, Belo Horizonte - MG</option>
+                        <option value="4">Clínica Santa Helena - Rua Dom Pedro II, Curitiba - PR</option>
+                        <option value="5">ExameMax Diagnósticos - Avenida Independência, Porto Alegre - RS</option>
+                        <option value="6">Clínica Horizonte - Rua das Acácias, Goiânia - GO</option>
+                        <option value="7">Instituto Nacional de Saúde Preventiva - Avenida Beira Mar, Fortaleza - CE
+                        </option>
+                        <option value="8">Premium Life Clinic - Rua 7 de Setembro, Salvador - BA</option>
+                        <option value="9">Clínica Nova Esperança - Avenida Goiás, Campo Grande - MS</option>
+                        <option value="10">Checkup Total - Rua José Bonifácio, Florianópolis - SC</option>
+
                     </select>
                 </div>
+
 
                 <div class="text-center">
                     <button type="submit" class="botao">Agendar Nova Consulta</button>
                 </div>
             </form>
+
         </div>
     </div>
 
-<footer class="footer">
+    <footer class="footer">
         <div class="footer-content">
             <!-- Logo e Redes Sociais -->
             <div class="logo">
@@ -148,7 +183,7 @@
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/js/agendamento.js"></script>
+    <script src="/scr/assets/js/agendamento.js"></script>
 </body>
 
 </html>

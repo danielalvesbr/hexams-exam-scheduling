@@ -83,14 +83,20 @@ function saveFuncionario() {
         },
         body: JSON.stringify(dadosPayload)
     })
-    .then(response => {
+    .then(async (response) => {
         if (!response.ok) {
-            return response.text().then(text => { throw new Error(text) });
+            const errorText = await response.text();
+            throw new Error(errorText);
         }
         return response.json();
     })
     .then(resultado => {
+
         console.log("Sucesso:", resultado);
+
+        // ⬇️  Replicando o login.js: salva o retorno no localStorage
+        localStorage.setItem("funcionario", JSON.stringify(resultado));
+
         alert("Funcionário cadastrado com sucesso!");
         window.location.href = 'adm.html';
     })
@@ -98,6 +104,7 @@ function saveFuncionario() {
         console.error("Falha na requisição:", error);
         alert("Erro ao conectar com o sistema: " + error.message);
     });
+
 }
 
     const form2 = document.getElementById("cadastro-form");
@@ -128,8 +135,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const response = await fetch(url);
                 const data = await response.json();
                 if (!data.erro) {
-                    enderecoInput.value = data.endereco;
-                    bairroInput.value = data.bairro;
+                    enderecoInput.value = data.logradouro;  // <-- CORRETO
+                    bairroInput.value = data.bairro;        // <-- OK
                     cidadeInput.value = data.localidade;
                     ufInput.value = data.uf;
                     numeroInput.focus();
@@ -142,79 +149,121 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+
     const formatarData = (data) => !data ? '' : data.split('-').reverse().join('/');
+async function adicionarUsuario() {
+    const nome = document.getElementById("nome").value;
+    const cpf = cpfInput.value.replace(/\D/g, ""); 
+    const telefone = telefoneInput.value;
+    const email = document.getElementById("email").value;
+    const data = document.getElementById("selectedDate").value;
+    
+    const endereco = {
+        cep: cepInput.value,
+        endereco: enderecoInput.value,
+        numero: numeroInput.value,
+        bairro: bairroInput.value,
+        cidade: cidadeInput.value,
+        uf: ufInput.value
+    };
 
-    function adicionarUsuario() {
-        const nome = document.getElementById("nome").value;
-        const cpf = cpfInput.value;
-        const telefone = telefoneInput.value;
-        const email = document.getElementById("email").value;
-        const data = document.getElementById("selectedDate").value;
-        
-        const endereco = {
-            cep: cepInput.value,
-            endereco: enderecoInput.value,
-            numero: numeroInput.value,
-            bairro: bairroInput.value,
-            cidade: cidadeInput.value,
-            uf: ufInput.value
-        };
-
-        if (!nome || !cpf || !telefone || !email || !data || !endereco.cep || !endereco.numero) {
-            alert("Por favor, preencha todos os campos obrigatórios (*)");
-            return;
-        }
-
-        const novoFuncionario = { nome, cpf, telefone, email, data, endereco };
-        adicionarLinhaTabela(novoFuncionario);
-        salvarNoLocalStorage(novoFuncionario);
-
-        form.reset();
-        alert("Funcionário cadastrado com sucesso!");
+    // --- VALIDA CAMPOS OBRIGATÓRIOS ---
+    if (!nome || !cpf || !telefone || !email || !data || !endereco.cep || !endereco.numero) {
+        alert("Por favor, preencha todos os campos obrigatórios (*)");
+        return;
     }
+
+    // --- MONTA PAYLOAD IGUAL AO DO BACKEND ---
+    const dadosPayload = {
+        nome: nome,
+        cpf: cpf,
+        telefone: telefone,
+        email: email,
+        dataNascimento: data,
+        cep: endereco.cep,
+        endereco: endereco.endereco,
+        numero: endereco.numero,
+        bairro: endereco.bairro,
+        cidade: endereco.cidade,
+        uf: endereco.uf
+    };
+
+    console.log("Enviando dados do funcionário:", dadosPayload);
+
+    // --- ENVIA PARA O BACKEND ---
+    fetch("http://localhost:8080/createFuncionario", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dadosPayload),
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => { throw new Error(text) });
+        }
+        return response.json();
+    })
+    .then(resultado => {
+        console.log("Sucesso:", resultado);
+
+        // Salvar localmente igual antes
+        salvarNoLocalStorage(resultado);
+
+        alert("Funcionário cadastrado com sucesso!");
+
+        // Redireciona só após sucesso
+        window.location.href = "adm.html";
+    })
+    .catch(error => {
+        console.error("Falha na requisição:", error);
+        alert("Erro ao conectar com o sistema: " + error.message);
+    });
+}
+
 
     function adicionarLinhaTabela(funcionario) {
-        const novaLinha = tabela.insertRow();
+    const novaLinha = tabela.insertRow();
 
-        novaLinha.insertCell(0).textContent = funcionario.nome;
-        novaLinha.insertCell(1).textContent = funcionario.cpf;
-        novaLinha.insertCell(2).textContent = formatarData(funcionario.data);
-        novaLinha.insertCell(3).textContent = funcionario.telefone;
-        novaLinha.insertCell(4).textContent = funcionario.email;
-        
-        novaLinha.insertCell(5).textContent = funcionario.endereco.cep;
-        novaLinha.insertCell(6).textContent = funcionario.endereco.endereco;
-        novaLinha.insertCell(7).textContent = funcionario.endereco.numero;
-        novaLinha.insertCell(8).textContent = funcionario.endereco.bairro;
-        novaLinha.insertCell(9).textContent = funcionario.endereco.cidade;
-        novaLinha.insertCell(10).textContent = funcionario.endereco.uf;
+    novaLinha.insertCell(0).textContent = funcionario.nome;
+    novaLinha.insertCell(1).textContent = funcionario.cpf;
+    novaLinha.insertCell(2).textContent = formatarData(funcionario.dataNascimento);
+    novaLinha.insertCell(3).textContent = funcionario.telefone;
+    novaLinha.insertCell(4).textContent = funcionario.email;
 
-        const acaoCell = novaLinha.insertCell(11);
-        const botaoRemover = document.createElement("button");
-        botaoRemover.textContent = "X";
-        botaoRemover.className = "delete-btn";
-        botaoRemover.addEventListener("click", () => removerFuncionario(novaLinha, funcionario.cpf));
-        acaoCell.appendChild(botaoRemover);
-    }
+    novaLinha.insertCell(5).textContent = funcionario.cep;
+    novaLinha.insertCell(6).textContent = funcionario.endereco;
+    novaLinha.insertCell(7).textContent = funcionario.numero;
+    novaLinha.insertCell(8).textContent = funcionario.bairro;
+    novaLinha.insertCell(9).textContent = funcionario.cidade;
+    novaLinha.insertCell(10).textContent = funcionario.uf;
 
-    function removerFuncionario(linha, cpf) {
-        linha.remove();
-        let funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
-        funcionarios = funcionarios.filter(f => f.cpf !== cpf);
-        localStorage.setItem("funcionarios", JSON.stringify(funcionarios));
-        alert("Funcionário removido com sucesso!");
-    }
+    const acaoCell = novaLinha.insertCell(11);
+    const botaoRemover = document.createElement("button");
+    botaoRemover.textContent = "X";
+    botaoRemover.className = "delete-btn";
+    botaoRemover.addEventListener("click", () => removerFuncionario(novaLinha, funcionario.cpf));
+    acaoCell.appendChild(botaoRemover);
+}
 
-    function salvarNoLocalStorage(funcionario) {
-        let funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
-        funcionarios.push(funcionario);
-        localStorage.setItem("funcionarios", JSON.stringify(funcionarios));
-    }
+function removerFuncionario(linha, cpf) {
+    linha.remove();
+    let funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
+    funcionarios = funcionarios.filter(f => f.cpf !== cpf);
+    localStorage.setItem("funcionarios", JSON.stringify(funcionarios));
+    alert("Funcionário removido com sucesso!");
+}
 
-    function carregarDoLocalStorage() {
-        const funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
-        funcionarios.forEach(adicionarLinhaTabela);
-    }
+function salvarNoLocalStorage(funcionario) {
+    let funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
+    funcionarios.push(funcionario);
+    localStorage.setItem("funcionarios", JSON.stringify(funcionarios));
+}
+
+function carregarDoLocalStorage() {
+    const funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
+    funcionarios.forEach(adicionarLinhaTabela);
+}
 
     function importarCSV() {
         const input = document.getElementById("importar-csv");

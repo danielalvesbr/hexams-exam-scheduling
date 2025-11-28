@@ -1,3 +1,26 @@
 # Código do Projeto
 
-Mantenha neste diretório todo o código do projeto. Se necessário, descreva neste arquivo aspectos relevantes da estrutura de diretórios criada para organização do código.
+src/
+└── main/
+    ├── java/                        
+    │   ├── com/testaia/
+    │   │   ├── App.java            
+    │   │   ├── controller/          
+    │   │   ├── DAO/                 
+    │   │   ├── models/              
+    │   │   ├── services/            
+    │   │   └── utils/               
+    │   └── 
+    └── resources/                    
+    |   └── public/
+    |        ├── adm.html              
+    |        ├── login.html            
+    |        ├── index.html            
+    |        └── ... (Outras páginas HTML)
+    |        ├── css/                 
+    |        ├── data/                
+    |        ├── images/               
+    |       └── js/                   
+    |            └── ... (arquivos JS para cada página)
+    |
+    └── IA/  

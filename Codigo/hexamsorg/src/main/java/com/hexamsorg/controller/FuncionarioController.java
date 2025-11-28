@@ -13,7 +13,7 @@ public class FuncionarioController {
         FuncionarioService service = new FuncionarioService();
 
         // Rotas de exemplo
-        get("/getFuncionario", (req, res) -> "Retorna Funcionario"); // futuramente pode chamar service.getFuncionario(req, res)
+        get("/getFuncionario", (req, res) -> service.getFuncionario(req, res)); 
 
         post("/createFuncionario", (req, res) -> service.createFuncionario(req, res));
 

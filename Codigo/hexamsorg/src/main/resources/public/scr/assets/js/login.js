@@ -89,8 +89,29 @@ document.addEventListener('DOMContentLoaded', function() {
         // Se todas as validações passarem...
         console.log('Validação bem-sucedida! Enviando formulário...');
 
-        // 4. Envia o formulário programaticamente.
-        form.submit();
+        fetch(`http://localhost:8080/getEmpresa/${emailValue}/${passwordValue}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => { throw new Error(text) });
+            }
+            return response.json();
+        })
+        .then(resultado => {
+            console.log("Sucesso:", resultado);
+            alert("Login realizado com sucesso!");
+            localStorage.setItem("empresa", JSON.stringify(resultado));
+            window.location.href = "adm.html";
+        })
+        .catch(error => {
+            console.error("Falha na requisição:", error);
+            alert("Erro ao conectar com o sistema: " + error.message);
+        });
+
     });
 
     /**

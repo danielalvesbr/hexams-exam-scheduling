@@ -12,7 +12,7 @@ public class EmpresaController {
         EmpresaService service = new EmpresaService();
 
         // Rotas de exemplo
-        get("/getEmpresa", (req, res) -> "Retorna Empresa");
+        get("/getEmpresa/:email/:senha", (req, res) -> service.loginEmpresa(req, res));
 
         post("/createEmpresa", (req, res) -> service.createEmpresa(req, res));
 

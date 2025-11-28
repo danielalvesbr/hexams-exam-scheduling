@@ -21,9 +21,6 @@ public class FuncionarioService {
             // Converte JSON do front para o objeto Funcionario
             Funcionario f = gson.fromJson(req.body(), Funcionario.class);
 
-            // Criptografia de senha, caso exista
-            f.hashPassword();
-
             System.out.println(f.toString());
 
             // Salva no banco via DAO
@@ -43,6 +40,35 @@ public class FuncionarioService {
         }
 
     }
+
+    public Object getFuncionario(Request req, Response res) {
+    Gson gson = new Gson();
+
+    try {
+        String cpf = req.queryParams("cpf");
+
+        if (cpf == null || cpf.isEmpty()) {
+            res.status(400);
+            return gson.toJson(new ErrorResponse("CPF não enviado.", "Enviar ?cpf=123"));
+        }
+
+        Funcionario f = DAO.getFuncionarioByCPF(cpf);
+
+        if (f == null) {
+            res.status(404);
+            return gson.toJson(new ErrorResponse("Funcionário não encontrado.", "CPF inexistente no banco"));
+        }
+
+        res.status(200);
+        res.type("application/json");
+        return gson.toJson(f);
+
+    } catch (Exception e) {
+        res.status(500);
+        return gson.toJson(new ErrorResponse("Erro no servidor.", e.getMessage()));
+    }
+}
+
 }
 
 // Classe simples para formatar a resposta de erro

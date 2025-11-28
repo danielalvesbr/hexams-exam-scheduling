@@ -32,7 +32,8 @@ O objetivo do projeto é facilitar a organização do RH em relação aos funcio
 - PgAdmin
 
 ### Sistema inteligente
-- Azure cognitive services
+- Lllama3
+
 
 
 

@@ -35,14 +35,84 @@ window.onload = () => {
     carregarAcessibilidade();
 };
 
+function saveFuncionario() {
+    const elementosformulario = {
+        form: document.getElementById("cadastro-form"),
 
+        nome: document.getElementById("nome"),
+        cpf: document.getElementById("cpf"),
+        dataNascimento: document.getElementById("selectedDate"),
+
+        telefone: document.getElementById("telefone"),
+        email: document.getElementById("email"),
+
+        cep: document.getElementById("CEP"),
+        endereco: document.getElementById("endereco"),
+        numero: document.getElementById("numero"),
+        bairro: document.getElementById("bairro"),
+        cidade: document.getElementById("cidade"),
+        uf: document.getElementById("uf"),
+    };
+    
+    console.log("teste");
+    const empresa = JSON.parse(localStorage.getItem("empresa"));
+
+    console.log(elementosformulario);
+
+    const dadosPayload = {
+        idEmpresa: empresa.id,
+        nome: elementosformulario.nome.value,
+        cpf: elementosformulario.cpf.value,
+        dataNascimento: elementosformulario.dataNascimento.value,
+        telefone: elementosformulario.telefone.value,
+        email: elementosformulario.email.value,
+        cep: elementosformulario.cep.value,
+        endereco: elementosformulario.endereco.value,
+        numero: elementosformulario.numero.value,
+        bairro: elementosformulario.bairro.value,
+        cidade: elementosformulario.cidade.value,
+        uf: elementosformulario.uf.value
+    };
+
+    console.log(dadosPayload);
+
+    fetch("http://localhost:8080/createFuncionario", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dadosPayload)
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => { throw new Error(text) });
+        }
+        return response.json();
+    })
+    .then(resultado => {
+        console.log("Sucesso:", resultado);
+        alert("Funcionário cadastrado com sucesso!");
+        window.location.href = 'adm.html';
+    })
+    .catch(error => {
+        console.error("Falha na requisição:", error);
+        alert("Erro ao conectar com o sistema: " + error.message);
+    });
+}
+
+    const form2 = document.getElementById("cadastro-form");
+    form2.addEventListener("submit", (x) => {
+        x.preventDefault();
+        saveFuncionario();
+    });
 
 document.addEventListener("DOMContentLoaded", () => {
+
     const tabela = document.getElementById("tabela-usuarios").getElementsByTagName('tbody')[0];
     const form = document.getElementById("cadastro-form");
 
-    const cepInput = document.getElementById("CEP");
-    const logradouroInput = document.getElementById("logradouro");
+    const cepInput = document.getElementById("cep");
+    const enderecoInput = document.getElementById("endereco");
     const numeroInput = document.getElementById("numero");
     const bairroInput = document.getElementById("bairro");
     const cidadeInput = document.getElementById("cidade");
@@ -58,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const response = await fetch(url);
                 const data = await response.json();
                 if (!data.erro) {
-                    logradouroInput.value = data.logradouro;
+                    enderecoInput.value = data.endereco;
                     bairroInput.value = data.bairro;
                     cidadeInput.value = data.localidade;
                     ufInput.value = data.uf;
@@ -83,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
         
         const endereco = {
             cep: cepInput.value,
-            logradouro: logradouroInput.value,
+            endereco: enderecoInput.value,
             numero: numeroInput.value,
             bairro: bairroInput.value,
             cidade: cidadeInput.value,
@@ -113,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
         novaLinha.insertCell(4).textContent = funcionario.email;
         
         novaLinha.insertCell(5).textContent = funcionario.endereco.cep;
-        novaLinha.insertCell(6).textContent = funcionario.endereco.logradouro;
+        novaLinha.insertCell(6).textContent = funcionario.endereco.endereco;
         novaLinha.insertCell(7).textContent = funcionario.endereco.numero;
         novaLinha.insertCell(8).textContent = funcionario.endereco.bairro;
         novaLinha.insertCell(9).textContent = funcionario.endereco.cidade;
@@ -183,11 +253,6 @@ document.addEventListener("DOMContentLoaded", () => {
     
     cepInput.addEventListener("input", (e) => {
         e.target.value = e.target.value.replace(/\D/g, "").replace(/(\d{5})(\d)/, '$1-$2').slice(0, 9);
-    });
-
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        adicionarUsuario();
     });
 
     document.getElementById("importar-csv").addEventListener("change", importarCSV);

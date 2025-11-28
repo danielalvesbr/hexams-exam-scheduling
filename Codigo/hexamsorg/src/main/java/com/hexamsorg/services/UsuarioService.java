@@ -4,8 +4,6 @@ import com.google.gson.Gson;
 import com.hexamsorg.DAO.UsuarioDAO;
 import com.hexamsorg.models.Usuario;
 
-import lombok.NoArgsConstructor;
-
 import spark.Request;
 import spark.Response;
 

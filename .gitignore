@@ -1,0 +1,6 @@
+# Local input for git-filter-repo; never commit this file.
+secrets.txt
+config.js
+target/
+*.class
+*.mp4
